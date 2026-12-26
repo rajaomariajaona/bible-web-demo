@@ -1,0 +1,9 @@
+{
+  "name": "rust_lib_bible",
+  "version": "0.1.0",
+  "files": [
+    "rust_lib_bible_bg.wasm",
+    "rust_lib_bible.js"
+  ],
+  "browser": "rust_lib_bible.js"
+}

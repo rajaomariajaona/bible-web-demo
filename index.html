@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <!-- Replaced by the value of `flutter build web --base-href` (`just web`: /app/). -->
+  <base href="/app/">
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Read the Bible offline, with your bookmarks, highlights and notes.">
+  <meta name="theme-color" content="#7F0032">
+
+  <!-- iOS meta tags & icons -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Bible">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+  <link rel="icon" type="image/png" href="favicon.png"/>
+
+  <title>Bible</title>
+  <!-- With cookies: the website's previews are behind a login (Cloudflare Access). -->
+  <link rel="manifest" href="manifest.json" crossorigin="use-credentials">
+
+  <!-- Install gate: in a browser tab this page is a light install guide and loads no Flutter;
+       installed (standalone) it starts the app. Colors: the classic theme (FinalColorScheme). -->
+  <style>
+    :root {
+      --primary: #7F0032; --on-primary: #FFEEF2;
+      --surface: #FFF9FA; --on-surface: #181515; --muted: #524D4E;
+      color-scheme: light dark;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --primary: #FFEEF2; --on-primary: #410014;
+        --surface: #131010; --on-surface: #FFF9FA; --muted: #757071;
+      }
+    }
+    html, body { margin: 0; background: var(--surface); color: var(--on-surface); }
+    body { font: 17px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    #install-guide { max-width: 32rem; margin: 0 auto; padding: 12vh 1.5rem 2rem; }
+    #install-guide img { width: 72px; height: 72px; border-radius: 18px; }
+    h1 { font-size: 1.75rem; line-height: 1.2; margin: 1.25rem 0 .75rem; }
+    p { margin: 0 0 1rem; }
+    .muted { color: var(--muted); }
+    #install {
+      font: inherit; font-weight: 600; border: 0; border-radius: 999px; cursor: pointer;
+      padding: .8rem 1.75rem; background: var(--primary); color: var(--on-primary);
+    }
+    #share-icon { width: 1.3em; height: 1.3em; vertical-align: -.25em; color: var(--primary); }
+    #offline { padding: 2rem 1.5rem; text-align: center; }
+    #caching {
+      position: fixed; left: 50%; bottom: 1.5rem; transform: translateX(-50%); margin: 0;
+      display: flex; align-items: center; gap: .6rem; padding: .5rem 1rem; border-radius: 1.25rem;
+      width: max-content; max-width: calc(100vw - 4rem);
+      background: var(--primary); color: var(--on-primary); font-size: .9rem;
+    }
+    #caching.failed::before { display: none; }
+    #caching::before {
+      content: ''; width: 1em; height: 1em; flex: none; border-radius: 50%;
+      border: 2px solid currentColor; border-right-color: transparent; animation: spin .8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { #caching::before { animation-duration: 3s; } }
+  </style>
+
+  <script>
+    (function () {
+      var texts = {
+        en: {
+          title: 'Install the Bible app',
+          lead: 'Bible works as an app: install it to read offline, with your bookmarks, highlights and notes kept on this device.',
+          prompt: 'Install',
+          iosSafari: 'Tap Share {share} in Safari, then \u201cAdd to Home Screen\u201d.',
+          iosOther: 'This browser cannot install apps. Open this page in Safari, then tap Share and \u201cAdd to Home Screen\u201d.',
+          menu: 'Open the browser menu, then \u201cInstall app\u201d or \u201cAdd to Home screen\u201d.',
+          unsupported: 'This browser cannot install apps. Open this page in Chrome, Edge or Samsung Internet, or in Safari on iPhone and iPad.',
+          installed: 'Bible is installed. Open it from your home screen or your app list.',
+          offline: 'Bible could not start: connect to the internet once, then open it again.',
+          caching: 'Saving the app for offline use\u2026',
+          cacheFailed: 'Could not save the app for offline use. Check your connection, then reload this page.'
+        },
+        fr: {
+          title: "Installer l'application Bible",
+          lead: "Bible fonctionne comme une application\u00a0: installez-la pour lire hors ligne, avec vos signets, surlignages et notes gard\u00e9s sur cet appareil.",
+          prompt: 'Installer',
+          iosSafari: 'Touchez Partager {share} dans Safari, puis \u00ab\u00a0Sur l\u2019\u00e9cran d\u2019accueil\u00a0\u00bb.',
+          iosOther: "Ce navigateur ne peut pas installer d'applications. Ouvrez cette page dans Safari, puis touchez Partager et \u00ab\u00a0Sur l\u2019\u00e9cran d\u2019accueil\u00a0\u00bb.",
+          menu: "Ouvrez le menu du navigateur, puis \u00ab\u00a0Installer l\u2019application\u00a0\u00bb ou \u00ab\u00a0Ajouter \u00e0 l\u2019\u00e9cran d\u2019accueil\u00a0\u00bb.",
+          unsupported: "Ce navigateur ne peut pas installer d'applications. Ouvrez cette page dans Chrome, Edge ou Samsung Internet, ou dans Safari sur iPhone et iPad.",
+          installed: "Bible est install\u00e9e. Ouvrez-la depuis votre \u00e9cran d'accueil ou la liste de vos applications.",
+          offline: "Bible n'a pas pu d\u00e9marrer\u00a0: connectez-vous une fois \u00e0 internet, puis rouvrez-la.",
+          caching: "Enregistrement de l\u2019application pour le hors ligne\u2026",
+          cacheFailed: "Impossible d\u2019enregistrer l\u2019application pour le hors ligne. V\u00e9rifiez votre connexion, puis rechargez la page."
+        }
+      };
+      var t = /^fr\b/i.test(navigator.language || '') ? texts.fr : texts.en;
+      var share = '<svg id="share-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Share"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M8 11H6v10h12V11h-2"/></svg>';
+      var KEY = 'bible.installed';
+      var prompt = null;
+      var installedNow = false;
+
+      // Chrome can fire this before the body exists: the listener must be here, in <head>.
+      addEventListener('beforeinstallprompt', function (e) {
+        e.preventDefault();
+        prompt = e;
+        try { localStorage.removeItem(KEY); } catch (_) {}
+        render();
+      });
+      addEventListener('appinstalled', function () {
+        installedNow = true;
+        prompt = null;
+        try { localStorage.setItem(KEY, '1'); } catch (_) {}
+        render();
+      });
+
+      if ('serviceWorker' in navigator) {
+        // Chrome only offers install with a service worker; before sw.js exists this fails quietly.
+        navigator.serviceWorker.register('sw.js', { scope: '/app/' }).then(watchInstall, function () {});
+      }
+
+      // A loader while a worker installs, i.e. caches the whole shell for offline use, and an error
+      // if the install fails (a file could not be cached). Shown in the tab and before the
+      // installed app starts; once Flutter runs, an update installs silently.
+      var cacheState = ''; // '', 'saving' or 'failed'
+      var appStarted = false;
+      function paintCaching() {
+        var el = document.getElementById('caching');
+        if (!cacheState) {
+          if (el) el.remove();
+          return;
+        }
+        if (!document.body) return;
+        if (!el) {
+          el = document.createElement('p');
+          el.id = 'caching';
+          document.body.appendChild(el);
+        }
+        var failed = cacheState === 'failed';
+        el.className = failed ? 'failed' : '';
+        el.setAttribute('role', failed ? 'alert' : 'status');
+        el.textContent = failed ? t.cacheFailed : t.caching;
+      }
+      function setCaching(state) {
+        cacheState = appStarted ? '' : state;
+        paintCaching();
+      }
+      document.addEventListener('DOMContentLoaded', paintCaching);
+      function watchInstall(reg) {
+        // Only installing then redundant is a failed install: an installed worker also turns
+        // redundant later, when a newer one replaces it.
+        function track(worker) {
+          if (!worker) return;
+          var wasInstalling = false;
+          var check = function () {
+            if (worker.state === 'installing') setCaching('saving');
+            else if (wasInstalling) setCaching(worker.state === 'redundant' ? 'failed' : '');
+            wasInstalling = worker.state === 'installing';
+          };
+          worker.addEventListener('statechange', check);
+          check();
+        }
+        track(reg.installing);
+        reg.addEventListener('updatefound', function () { track(reg.installing); });
+      }
+
+      function platform() {
+        var ua = navigator.userAgent;
+        if (installedNow) return 'installed';
+        if (prompt) return 'prompt';
+        try { if (localStorage.getItem(KEY)) return 'installed'; } catch (_) {}
+        var ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+        if (ios) {
+          var inApp = /CriOS|FxiOS|EdgiOS|OPiOS|GSA\/|Instagram|FBAN|FBAV|Line\/|Twitter|TikTok|Snapchat/.test(ua);
+          return !inApp && /Safari\//.test(ua) ? 'ios-safari' : 'ios-other';
+        }
+        // Chromium browsers fire the prompt only after their engagement checks (never after a
+        // dismissal); Firefox on Android installs from its menu only.
+        if (/Chrome\/|Edg\/|SamsungBrowser\//.test(ua) || (/Android/.test(ua) && /Firefox\//.test(ua))) return 'menu';
+        return 'unsupported';
+      }
+
+      function render() {
+        var root = document.getElementById('install-guide');
+        if (!root) return;
+        var p = platform();
+        var steps = {
+          prompt: '<button id="install" type="button">' + t.prompt + '</button>',
+          'ios-safari': '<p>' + t.iosSafari.replace('{share}', share) + '</p>',
+          'ios-other': '<p>' + t.iosOther + '</p>',
+          menu: '<p>' + t.menu + '</p>',
+          unsupported: '<p>' + t.unsupported + '</p>',
+          installed: '<p>' + t.installed + '</p>'
+        }[p];
+        root.setAttribute('data-platform', p);
+        root.innerHTML = '<img src="icons/Icon-192.png" alt=""><h1>' + t.title + '</h1>' +
+          (p === 'installed' ? '' : '<p class="muted">' + t.lead + '</p>') + steps;
+        var button = document.getElementById('install');
+        if (button) button.onclick = function () {
+          var event = prompt;
+          if (!event) return;
+          event.prompt();
+          // An event prompts once only: after the answer the menu steps remain.
+          event.userChoice.then(function () {
+            if (prompt === event) prompt = null;
+            render();
+          });
+        };
+      }
+
+      // The installed app: Flutter starts. Fails offline before the shell was ever cached.
+      window.bibleAppStart = function () {
+        appStarted = true;
+        setCaching('');
+        var firstFrame = false;
+        addEventListener('flutter-first-frame', function () { firstFrame = true; });
+        // Script load errors don't bubble but are seen while capturing: flutter_bootstrap.js,
+        // main.dart.js and its deferred parts all load as <script>, so a missing one says why.
+        addEventListener('error', function (e) {
+          if (firstFrame || !e.target || e.target.tagName !== 'SCRIPT' || document.getElementById('offline')) return;
+          var box = document.createElement('p');
+          box.id = 'offline';
+          box.textContent = t.offline;
+          document.body.appendChild(box);
+        }, true);
+        var script = document.createElement('script');
+        script.src = 'flutter_bootstrap.js';
+        script.async = true;
+        document.head.appendChild(script);
+      };
+
+      var standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+      var sw = navigator.serviceWorker;
+
+      // Switches the page to the waiting worker (a new deploy), then reloads on it.
+      function switchTo(reg) {
+        if (!reg.waiting) return location.reload();
+        sw.addEventListener('controllerchange', function () { location.reload(); });
+        reg.waiting.postMessage('skipWaiting');
+      }
+
+      // The running app's side (JsShellUpdates): `waiting` and `onReady` say a new deploy's
+      // worker waits, `apply` switches to it. Dart offers a restart, never forces one.
+      var shellUpdate = window.bibleShellUpdate = { waiting: false, onReady: null, apply: function () {} };
+      function watchUpdates(reg) {
+        shellUpdate.apply = function () { switchTo(reg); };
+        function ready() {
+          if (shellUpdate.waiting) return;
+          shellUpdate.waiting = true;
+          if (shellUpdate.onReady) shellUpdate.onReady();
+        }
+        // A worker installed while another controls the page waits; on the first install
+        // (no controller) it activates on its own.
+        function track(worker) {
+          if (!worker) return;
+          var check = function () { if (worker.state === 'installed' && sw.controller) ready(); };
+          worker.addEventListener('statechange', check);
+          check();
+        }
+        if (reg.waiting && sw.controller) ready();
+        track(reg.installing);
+        reg.addEventListener('updatefound', function () { track(reg.installing); });
+        // Android keeps an installed app open for days: look again when it comes back, and hourly.
+        var lookAgain = function () { if (navigator.onLine) reg.update().catch(function () {}); };
+        document.addEventListener('visibilitychange', function () {
+          if (document.visibilityState === 'visible') lookAgain();
+        });
+        setInterval(lookAgain, 60 * 60 * 1000);
+      }
+
+      // The new deploy's worker, if it is fetched and installed within `ms`; else null. The
+      // browser looks for it only after the page loaded, so without this the app would run one
+      // launch behind every deploy.
+      function waitingWorker(reg, ms) {
+        if (reg.waiting) return Promise.resolve(reg.waiting);
+        return new Promise(function (resolve) {
+          setTimeout(function () { resolve(null); }, ms);
+          reg.update().then(function () {
+            var worker = reg.installing;
+            if (!worker) return resolve(reg.waiting);
+            worker.addEventListener('statechange', function () {
+              if (worker.state === 'installed') resolve(worker);
+              else if (worker.state === 'redundant') resolve(null);
+            });
+          }, function () { resolve(null); });
+        });
+      }
+
+      if (standalone && sw) {
+        // ready, not getRegistration: on the first launch register() has not finished yet.
+        sw.ready.then(watchUpdates);
+      }
+      if (standalone && sw && sw.controller && navigator.onLine) {
+        // A new deploy's worker waits, or installs within 3 s: switch to it now, before any
+        // Flutter byte, then reload. Past that the app starts and offers a restart once the
+        // worker is installed. Offline it keeps waiting until the next online start.
+        sw.getRegistration().then(function (reg) {
+          if (!reg) return window.bibleAppStart();
+          waitingWorker(reg, 3000).then(function (worker) {
+            if (worker) switchTo(reg);
+            else window.bibleAppStart();
+          });
+        }, window.bibleAppStart);
+      } else if (standalone && sw && navigator.onLine) {
+        // No worker controls the page yet (first launch; iOS home screen apps have their own
+        // storage): wait until it claims the page so the whole shell goes through its cache.
+        // The timeout keeps a broken worker from blocking the start.
+        var started = false;
+        var start = function () {
+          if (started) return;
+          started = true;
+          window.bibleAppStart();
+        };
+        sw.addEventListener('controllerchange', start);
+        sw.ready.then(function () { if (sw.controller) start(); });
+        setTimeout(start, 5000);
+      } else if (standalone) {
+        window.bibleAppStart();
+      } else {
+        document.addEventListener('DOMContentLoaded', function () {
+          var root = document.createElement('main');
+          root.id = 'install-guide';
+          document.body.appendChild(root);
+          render();
+        });
+      }
+    })();
+  </script>
+</head>
+<body>
+</body>
+</html>

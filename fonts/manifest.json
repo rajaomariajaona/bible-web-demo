@@ -1,0 +1,101 @@
+{
+  "Alice": [
+    "Alice-Regular.ttf"
+  ],
+  "Cardo": [
+    "Cardo-Bold.ttf",
+    "Cardo-Italic.ttf",
+    "Cardo-Regular.ttf"
+  ],
+  "Caveat": [
+    "Caveat-VariableFont_wght.ttf"
+  ],
+  "CaveatBrush": [
+    "CaveatBrush-Regular.ttf"
+  ],
+  "CrimsonPro": [
+    "CrimsonPro-Italic-VariableFont_wght.ttf",
+    "CrimsonPro-VariableFont_wght.ttf"
+  ],
+  "DMSans": [
+    "DMSans-Italic-VariableFont_opsz,wght.ttf",
+    "DMSans-VariableFont_opsz,wght.ttf"
+  ],
+  "Delius": [
+    "Delius-Regular.ttf"
+  ],
+  "DynaPuff": [
+    "DynaPuff-VariableFont_wdth,wght.ttf"
+  ],
+  "EBGaramond": [
+    "EBGaramond-Italic-VariableFont_wght.ttf",
+    "EBGaramond-VariableFont_wght.ttf"
+  ],
+  "Englebert": [
+    "Englebert-Regular.ttf"
+  ],
+  "FuzzyBubbles": [
+    "FuzzyBubbles-Bold.ttf",
+    "FuzzyBubbles-Regular.ttf"
+  ],
+  "GentiumPlus": [
+    "GentiumPlus-Bold.ttf",
+    "GentiumPlus-BoldItalic.ttf",
+    "GentiumPlus-Italic.ttf",
+    "GentiumPlus-Regular.ttf"
+  ],
+  "Inter": [
+    "Inter-Italic-VariableFont_opsz,wght.ttf",
+    "Inter-VariableFont_opsz,wght.ttf"
+  ],
+  "LibreBaskerville": [
+    "LibreBaskerville-Italic-VariableFont_wght.ttf",
+    "LibreBaskerville-VariableFont_wght.ttf"
+  ],
+  "Lora": [
+    "Lora-Italic-VariableFont_wght.ttf",
+    "Lora-VariableFont_wght.ttf"
+  ],
+  "Merriweather": [
+    "Merriweather-Italic-VariableFont_opsz,wdth,wght.ttf",
+    "Merriweather-VariableFont_opsz,wdth,wght.ttf"
+  ],
+  "Montserrat": [
+    "Montserrat-Italic-VariableFont_wght.ttf",
+    "Montserrat-VariableFont_wght.ttf"
+  ],
+  "Nunito": [
+    "Nunito-Italic-VariableFont_wght.ttf",
+    "Nunito-VariableFont_wght.ttf"
+  ],
+  "OpenSans": [
+    "OpenSans-Italic-VariableFont_wdth,wght.ttf",
+    "OpenSans-VariableFont_wdth,wght.ttf"
+  ],
+  "PTSerif": [
+    "PTSerif-Bold.ttf",
+    "PTSerif-BoldItalic.ttf",
+    "PTSerif-Italic.ttf",
+    "PTSerif-Regular.ttf"
+  ],
+  "PlayfairDisplay": [
+    "PlayfairDisplay-Italic-VariableFont_wght.ttf",
+    "PlayfairDisplay-VariableFont_wght.ttf"
+  ],
+  "Quattrocento": [
+    "Quattrocento-Bold.ttf",
+    "Quattrocento-Regular.ttf"
+  ],
+  "Roboto": [
+    "Roboto-Italic-VariableFont_wdth,wght.ttf",
+    "Roboto-VariableFont_wdth,wght.ttf"
+  ],
+  "SourGummy": [
+    "SourGummy-Italic-VariableFont_wdth,wght.ttf",
+    "SourGummy-VariableFont_wdth,wght.ttf"
+  ],
+  "SourceSerif4": [
+    "SourceSerif4-Italic-VariableFont_opsz,wght.ttf",
+    "SourceSerif4-VariableFont_opsz,wght.ttf"
+  ]
+}

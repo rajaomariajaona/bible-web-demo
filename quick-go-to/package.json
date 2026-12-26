@@ -1,0 +1,16 @@
+{
+  "name": "bible-quick-go-to-wasm",
+  "type": "module",
+  "description": "bible-quick-go-to for the browser (wasm-bindgen), used by the website demo",
+  "version": "0.1.0",
+  "files": [
+    "bible_quick_go_to_bg.wasm",
+    "bible_quick_go_to.js",
+    "bible_quick_go_to.d.ts"
+  ],
+  "main": "bible_quick_go_to.js",
+  "types": "bible_quick_go_to.d.ts",
+  "sideEffects": [
+    "./snippets/*"
+  ]
+}
